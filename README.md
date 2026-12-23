@@ -1,137 +1,185 @@
-# Google play CLI
-Transparent CLI tooling for managing Google Play Console.
+<p align="center">
+  <img src="website/static/img/logo.svg" width="96" height="96" alt="Google Play CLI logo">
+</p>
 
-## Table of Contents
+<h1 align="center">Google Play CLI</h1>
 
-- [Introduction](#introduction)
-- [Installation](#installation)
-  - [Homebrew](#homebrew)
-  - [Docker](#docker)
-  - [GitHub Actions](#github-action)
-- [How to use CLI](#how-to-use-cli-directly)
+<p align="center">
+  <b>Script anything the Google Play Developer API can do, straight from your terminal or CI.</b>
+</p>
 
-This library is transparent CLI wrapper for official [Google Play Java Library](https://developers.google.com/android-publisher/api-ref)
+<p align="center">
+  <a href="https://github.com/Vacxe/google-play-cli/releases/latest"><img src="https://img.shields.io/github/v/release/Vacxe/google-play-cli?color=01875f&label=release" alt="Latest release"></a>
+  <a href="https://github.com/Vacxe/google-play-cli/actions/workflows/ci.yaml"><img src="https://github.com/Vacxe/google-play-cli/actions/workflows/ci.yaml/badge.svg" alt="CI"></a>
+  <a href="https://vacxe.github.io/google-play-cli/"><img src="https://github.com/Vacxe/google-play-cli/actions/workflows/docs.yaml/badge.svg" alt="Docs"></a>
+  <a href="https://github.com/marketplace/actions/google-play-console"><img src="https://img.shields.io/badge/GitHub%20Action-marketplace-2088FF?logo=githubactions&logoColor=white" alt="GitHub Action"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/Vacxe/google-play-cli?color=blue" alt="License"></a>
+</p>
 
-## Introduction
+<p align="center">
+  <a href="https://vacxe.github.io/google-play-cli/"><b>📖 Documentation</b></a> ·
+  <a href="#-quick-start">Quick start</a> ·
+  <a href="#-github-action">GitHub Action</a> ·
+  <a href="https://vacxe.github.io/google-play-cli/commands/apk">Command reference</a> ·
+  <a href="https://vacxe.github.io/google-play-cli/recipes">Recipes</a>
+</p>
 
-Previous libs what been used for application deployment contained disadvantages what blocked me from application delivery. As well, all libraries contains internal logic for uploading, but will be nice hot have some more **transparent** solution.
-* [Gradle Triple-T Plugin](https://github.com/Triple-T/gradle-play-publisher)
-  * Integration with build system - Distribution should not be a part of build system. Its blocking us to create a reusable chains on CI. If project is huge, it will create a lot of overhead with evaluation project.
-  * Not flexible enough - suitable only for Apk/Bundle upload
-* [r0adkll/sign-android-release](https://github.com/r0adkll/sign-android-release)
-  * Not flexible enough - suitable only for Apk/Bundle upload
+---
 
-**Advantages of this project**
-  * Core: Transparent CLI wrapper for Official Google Play Console library
-  * Can be installed on host directly as CLI (via brew or binaries) or can be used via Docker or GitHub actions. You are able to test it locally before deployment.
-  * Docker: Transparent environment for CLI, as well JQ for easier Json response management in case of custom actions
-  * GitHub Action: Transparent wrapper for Docker, with amount of custom *templates* to simplify day to day actions like upload apk
-
-## Installation
-
-### Homebrew
-
+```shell
+$ google-play-cli bundles upload --edit-id "$edit_id" --bundle app-release.aab
+$ google-play-cli tracks update --edit-id "$edit_id" --track production \
+    --version-code 42 --status inProgress --user-fraction 0.1 \
+    --release-notes "en-US=Faster startup and bug fixes"
+$ google-play-cli edit commit --edit-id "$edit_id"
 ```
+
+`google-play-cli` is a **transparent** command line wrapper around the official
+[Google Play Developer API](https://developers.google.com/android-publisher/api-ref) Java library.
+Every command maps to an API method and prints the response as JSON, ready for `jq`.
+
+## ✨ Why
+
+Most publishing tools hide the API behind their own logic. Build system plugins tie distribution to your build, and
+upload actions stop at "upload an APK". **Google Play CLI keeps the API visible**: if the Play Developer API can do it,
+you can script it, and you can try every step locally before it runs in CI.
+
+| | |
+| --- | --- |
+| 🔍 **Transparent** | One command per API method. No hidden upload logic, JSON in and out |
+| 🧩 **Independent of your build** | Works with any build system and any CI. Reusable pipelines, no Gradle configuration cost |
+| 🚀 **Beyond uploads** | Releases and staged rollouts, store listings, screenshots, testers, reviews, orders, in-app products and more |
+| 🧪 **Test locally first** | The same CLI runs on your laptop, in Docker and in GitHub Actions |
+| 📦 **Ready to run** | Homebrew, release binaries, a Docker image with `jq`, and a GitHub Action with templates |
+
+## 📥 Installation
+
+**Homebrew**
+
+```shell
 brew tap vacxe/tap
 brew install vacxe/tap/googleplaycli
 ```
 
-### [Docker](https://github.com/Vacxe/google-play-cli-kt/pkgs/container/google-play-cli)
+**Docker** (includes `jq`)
 
-* Docker Registry
-```
-vacxe/google-play-cli:<VERSION>
-```
-
-* GitHub Registry
-```
-ghcr.io/vacxe/google-play-cli:<VERSION>
+```shell
+docker pull ghcr.io/vacxe/google-play-cli:<VERSION>   # or vacxe/google-play-cli:<VERSION>
 ```
 
-### [GitHub Action](https://github.com/marketplace/actions/google-play-console)
+**Release binaries**: download `google-play-cli.tar` from the [latest release](https://github.com/Vacxe/google-play-cli/releases/latest)
+(requires Java 8+).
 
-[GitHub Action](https://github.com/marketplace/actions/google-play-console) `vacxe/google-play-cli-kt` is transparent wrapper over [Docker](https://github.com/Vacxe/google-play-cli-kt/pkgs/container/google-play-cli) `google-play-cli-kt`, what contains transparent CLI warapper for [Google Play Java Library](https://developers.google.com/android-publisher/api-ref). It can provide for you possibility to write any custom scripts in depends on you needs or use one of **[Available templates](github-action/README.md)**.
+See [Installation](https://vacxe.github.io/google-play-cli/installation) for details and building from source.
 
-*Example of APK uploading template:*
+## 🚀 Quick start
+
+**1. Create a service account.** Create a service account and JSON key in Google Cloud, enable the Google Play
+Android Developer API, then invite the account in Play Console under **Users and permissions**.
+[Step-by-step guide](https://vacxe.github.io/google-play-cli/configuration)
+
+**2. Point the CLI at it.**
+
+```shell
+export PLAYSTORE_SERVICE_ACCOUNT_JSON_FILE="/path/to/service_account.json"
+# or: export PLAYSTORE_SERVICE_ACCOUNT_JSON_CONTENT="$(cat service_account.json)"
+export APP_PACKAGE_NAME="com.my.app"
+```
+
+**3. Run commands.**
+
+```shell
+google-play-cli tracks list | jq '.tracks[].track'
+```
+
+**4. Publish a release.** Group changes in an edit and commit them together:
+
+```shell
+edit_id=$(google-play-cli edit create)
+
+google-play-cli bundles upload  --edit-id "$edit_id" --bundle app-release.aab
+google-play-cli tracks update   --edit-id "$edit_id" --track internal --version-code 42 --status completed
+google-play-cli edit validate   --edit-id "$edit_id"
+google-play-cli edit commit     --edit-id "$edit_id"
+```
+
+> [!TIP]
+> Without `--edit-id`, a command runs in a temporary edit of its own. Read-only commands discard it, and commands
+> that change something commit it immediately:
+> ```shell
+> google-play-cli tracks update --track production --version-code 42 --status halted
+> ```
+> Read [Edits and publishing](https://vacxe.github.io/google-play-cli/edits) before using one-shot writes in automation.
+
+## 🤖 GitHub Action
+
+Use a ready-made template:
+
 ```yaml
 - uses: vacxe/google-play-cli-kt@master
   with:
-    template: apk-upload
+    template: bundles-upload            # or apk-upload, deobfuscation-files-upload
     service-account-json: ${{ secrets.SERVICE_ACCOUNT_JSON }}
+    package-name: com.my.app
     version-code: ${{ github.run_number }}
-    package-name: <package name>
-    path-to-apk: <path to apk>
+    path-to-bundle: app/build/outputs/bundle/release/app-release.aab
     track: internal
     status: draft
 ```
 
-## How to use CLI directly
-* Before you started you should obtain a `serviceAccount.json`
+Or run your own script, with credentials already set up and `jq` available:
 
-  Goto: Google Play Console -> Developer Account -> Api access -> Service Accounts -> CREATE SERVICE ACCOUNT
-  Follow the instruction and grant the access for service account
-* Try basic command
-  * ```google-play-cli --help``` - list of all commands
-  * ```google-play-cli apk list --config-file service_account.json --package-name <your uploaded apk package name>```
-
-Example how to upload apk with step by step explanation:
-
-* Let configure few environment variables first, what will make our next CLI calls much easier
-```shell
-# If proxy needed
-#PLAYSTORE_PROXY=192.168.0.1:3128
-
-# Increase connection timeout
-#PLAYSTORE_CONNECTION_TIMEOUT=PT6M
-
-export PLAYSTORE_SERVICE_ACCOUNT_JSON_FILE="/path/to/service_account.json"
-# Or set a plain text
-#export PLAYSTORE_SERVICE_ACCOUNT_JSON_CONTENT="CONTENT OF JSON"
-export APP_PACKAGE_NAME="com.my.package"
+```yaml
+- uses: vacxe/google-play-cli-kt@master
+  with:
+    service-account-json: ${{ secrets.SERVICE_ACCOUNT_JSON }}
+    package-name: com.my.app
+    custom-script: |
+      google-play-cli tracks get --track production | jq '.releases'
 ```
 
-Exporting is not required, but if you will not decide to do it you may need to add for each command
-* `--config-file "/path/to/service_account.json"`
-  * or `--config-content "CONTENT OF JSON"`
-* `--package-name "com.my.package"`
+All inputs and templates: [GitHub Action docs](https://vacxe.github.io/google-play-cli/github-action).
 
-*Tip: On CI you can add service account json file as a secret to environment variable*
+## 🧭 What you can do
 
----
+| Area | Commands |
+| --- | --- |
+| **Edits** | [`edit`](https://vacxe.github.io/google-play-cli/commands/edit): create, validate, commit, get, delete |
+| **Artifacts** | [`bundles`](https://vacxe.github.io/google-play-cli/commands/bundles) · [`apk`](https://vacxe.github.io/google-play-cli/commands/apk) · [`deobfuscation-files`](https://vacxe.github.io/google-play-cli/commands/deobfuscation-files) · [`expansion-files`](https://vacxe.github.io/google-play-cli/commands/expansion-files) · [`internal-app-sharing-artifacts`](https://vacxe.github.io/google-play-cli/commands/internal-app-sharing-artifacts) |
+| **Releases** | [`tracks`](https://vacxe.github.io/google-play-cli/commands/tracks): staged rollouts, release notes, closed testing tracks · [`testers`](https://vacxe.github.io/google-play-cli/commands/testers) · [`country-availability`](https://vacxe.github.io/google-play-cli/commands/country-availability) |
+| **Store presence** | [`listings`](https://vacxe.github.io/google-play-cli/commands/listings) · [`images`](https://vacxe.github.io/google-play-cli/commands/images) · [`details`](https://vacxe.github.io/google-play-cli/commands/details) · [`data-safety`](https://vacxe.github.io/google-play-cli/commands/data-safety) |
+| **Users & money** | [`reviews`](https://vacxe.github.io/google-play-cli/commands/reviews) · [`orders`](https://vacxe.github.io/google-play-cli/commands/orders) · [`in-app-products`](https://vacxe.github.io/google-play-cli/commands/in-app-products) |
+| **Device targeting** | [`device-tier-configs`](https://vacxe.github.io/google-play-cli/commands/device-tier-configs) |
 
-* First of all you may need to create **edit_id**
+Run `google-play-cli <command> --help` for any command, or browse the
+[command reference](https://vacxe.github.io/google-play-cli/commands/apk).
+
+## ⚙️ Configuration
+
+| Environment variable | Purpose |
+| --- | --- |
+| `PLAYSTORE_SERVICE_ACCOUNT_JSON_FILE` / `PLAYSTORE_SERVICE_ACCOUNT_JSON_CONTENT` | Service account key, as a path or as content |
+| `APP_PACKAGE_NAME` | Default package name |
+| `PLAYSTORE_CONNECTION_TIMEOUT` | Network timeout as an ISO-8601 duration (default `PT2M`; e.g. `PT6M` for large uploads) |
+| `PLAYSTORE_PROXY_HOST` / `PLAYSTORE_PROXY_PORT` | HTTP proxy, plus optional `PLAYSTORE_PROXY_USERNAME` / `PLAYSTORE_PROXY_PASSWORD` |
+
+Every variable has a matching command line option. See [Configuration](https://vacxe.github.io/google-play-cli/configuration).
+
+## 🤝 Contributing
+
+Issues and pull requests are welcome, from new commands to new GitHub Action
+[templates](github-action/templates).
+
 ```shell
-edit_id=$(google-play-cli edit create)
-```
-* With existing `edit_id` you can do any modifications in Play Console, let's upload APK
-```shell
-google-play-cli apk upload --edit-id $edit_id --apk "path/to/my.apk"
-```
-* APK been uploaded, we need to assign it to `track`. Let choice `internal` track and status will be `draft`, as well we need to know version code (for example `42`)
-```shell
-google-play-cli tracks update --edit-id $edit_id --track "internal" --status "draft" --version-code "42"
-```
-* As a non-required step you can validate your edit at any time
-```shell
-google-play-cli edit validate --edit-id $edit_id
-```
-* And as last step - commit your changes
-```shell
-google-play-cli edit commit --edit-id $edit_id
+./gradlew test installDist                        # build and test the CLI
+./build/install/google-play-cli/bin/google-play-cli --help
+cd website && npm ci && npm start                  # work on the docs
 ```
 
-## License
+The documentation is built with [Docusaurus](https://docusaurus.io/) from [`website/`](website) and deployed to
+GitHub Pages on every push to `master`. The command reference is generated from the CLI's `--help` output; see
+[website/README.md](website/README.md).
 
--------
+## 📄 License
 
-    Licensed under the Apache License, Version 2.0 (the "License");
-    you may not use this file except in compliance with the License.
-    You may obtain a copy of the License at
-
-       http://www.apache.org/licenses/LICENSE-2.0
-
-    Unless required by applicable law or agreed to in writing, software
-    distributed under the License is distributed on an "AS IS" BASIS,
-    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-    See the License for the specific language governing permissions and
-    limitations under the License.
+Licensed under the [Apache License, Version 2.0](LICENSE).
