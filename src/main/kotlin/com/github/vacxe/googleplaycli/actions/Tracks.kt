@@ -1,77 +1,67 @@
 package com.github.vacxe.googleplaycli.actions
 
-import com.github.vacxe.googleplaycli.actions.model.EditModel
-import com.github.vacxe.googleplaycli.actions.model.TracksGetModel
-import com.github.vacxe.googleplaycli.actions.model.TracksPatchModel
-import com.github.vacxe.googleplaycli.actions.model.TracksUpdateModel
-import com.google.api.services.androidpublisher.AndroidPublisher
+import com.github.vacxe.googleplaycli.actions.model.*
+import com.google.api.services.androidpublisher.model.ListReleaseSummariesResponse
+import com.google.api.services.androidpublisher.model.LocalizedText
 import com.google.api.services.androidpublisher.model.Track
+import com.google.api.services.androidpublisher.model.TrackConfig
 import com.google.api.services.androidpublisher.model.TrackRelease
 import com.google.api.services.androidpublisher.model.TracksListResponse
 
 interface Tracks : BaseAction {
-    fun tracksList(model: EditModel): TracksListResponse {
-        val edits: AndroidPublisher.Edits = androidPublisher.edits()
-        val editId = model.editId ?: edits.insert(model.packageName, null).execute().id
-        return edits
-            .tracks()
-            .list(model.packageName, editId)
-            .apply {
-                model.parameters.forEach { (key, value) -> set(key, value) }
-            }
-            .execute()
-    }
+    fun tracksList(model: EditModel): TracksListResponse =
+        withEdit(model.packageName, model.editId, commitIfCreated = false) { edits, editId ->
+            edits.tracks().list(model.packageName, editId).withParameters(model).execute()
+        }
 
-    fun tracksGet(model: TracksGetModel): Track {
-        val edits: AndroidPublisher.Edits = androidPublisher.edits()
-        val editId = model.editId ?: edits.insert(model.packageName, null).execute().id
-        return edits
-            .tracks()
-            .get(model.packageName, editId, model.track)
-            .apply {
-                model.parameters.forEach { (key, value) -> set(key, value) }
-            }
-            .execute()
-    }
+    fun tracksGet(model: TracksGetModel): Track =
+        withEdit(model.packageName, model.editId, commitIfCreated = false) { edits, editId ->
+            edits.tracks().get(model.packageName, editId, model.track).withParameters(model).execute()
+        }
 
     fun tracksPatch(model: TracksPatchModel): Track {
-        val edits: AndroidPublisher.Edits = androidPublisher.edits()
-        val editId = model.editId ?: edits.insert(model.packageName, null).execute().id
-
-        val track = Track().setReleases(
-                listOf(TrackRelease().apply {
-                    versionCodes = mutableListOf(model.apkVersionCode.toLong())
-                    userFraction = model.userFraction
-                    status = model.status
-                })
-        )
-        return edits
-            .tracks()
-            .patch(model.packageName, editId, model.track, track)
-            .apply {
-                model.parameters.forEach { (key, value) -> set(key, value) }
-            }
-            .execute()
+        val track = Track().setReleases(listOf(model.release.toTrackRelease()))
+        return withEdit(model.packageName, model.editId, commitIfCreated = true) { edits, editId ->
+            edits.tracks().patch(model.packageName, editId, model.track, track).withParameters(model).execute()
+        }
     }
 
     fun tracksUpdate(model: TracksUpdateModel): Track {
-        val edits: AndroidPublisher.Edits = androidPublisher.edits()
-        val editId = model.editId ?: edits.insert(model.packageName, null).execute().id
-
-        val release = TrackRelease().apply {
-            versionCodes = mutableListOf(model.apkVersionCode.toLong())
-            userFraction = model.userFraction
-            status = model.status
+        val track = Track().setReleases(listOf(model.release.toTrackRelease()))
+        return withEdit(model.packageName, model.editId, commitIfCreated = true) { edits, editId ->
+            edits.tracks().update(model.packageName, editId, model.track, track).withParameters(model).execute()
         }
+    }
 
-        val track = Track().setReleases(listOf(release))
+    fun tracksCreate(model: TracksCreateModel): Track {
+        val config = TrackConfig().apply {
+            track = model.track
+            type = model.type
+            model.formFactor?.let { formFactor = it }
+        }
+        return withEdit(model.packageName, model.editId, commitIfCreated = true) { edits, editId ->
+            edits.tracks().create(model.packageName, editId, config).withParameters(model).execute()
+        }
+    }
 
-        return edits
+    fun tracksReleasesList(model: TracksReleasesListModel): ListReleaseSummariesResponse =
+        androidPublisher.applications()
             .tracks()
-            .update(model.packageName, editId, model.track, track)
-            .apply {
-                model.parameters.forEach { (key, value) -> set(key, value) }
-            }
+            .releases()
+            .list("applications/${model.packageName}/tracks/${model.track}")
+            .withParameters(model)
             .execute()
+
+    private fun TrackReleaseModel.toTrackRelease(): TrackRelease = TrackRelease().also { release ->
+        release.versionCodes = versionCodes
+        release.userFraction = userFraction
+        release.status = status
+        name?.let { release.name = it }
+        inAppUpdatePriority?.let { release.inAppUpdatePriority = it }
+        if (releaseNotes.isNotEmpty()) {
+            release.releaseNotes = releaseNotes.map { (language, text) ->
+                LocalizedText().setLanguage(language).setText(text)
+            }
+        }
     }
 }

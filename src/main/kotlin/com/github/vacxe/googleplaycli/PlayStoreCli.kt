@@ -10,10 +10,17 @@ fun main(args: Array<String>) {
         subcmd("apk") {
             addCmd { Commands.Apks.List() }
             addCmd { Commands.Apks.Upload() }
+            addCmd { Commands.Apks.AddExternallyHosted() }
         }
         subcmd("bundles") {
             addCmd { Commands.Bundles.List() }
             addCmd { Commands.Bundles.Upload() }
+        }
+        subcmd("country-availability") {
+            addCmd { Commands.CountryAvailability.Get() }
+        }
+        subcmd("data-safety") {
+            addCmd { Commands.DataSafety.Update() }
         }
         subcmd("deobfuscation-files") {
             addCmd { Commands.Deobfuscationfiles.Upload() }
@@ -26,11 +33,14 @@ fun main(args: Array<String>) {
         subcmd("device-tier-configs") {
             addCmd { Commands.DeviceTiersConfigs.Get() }
             addCmd { Commands.DeviceTiersConfigs.List() }
+            addCmd { Commands.DeviceTiersConfigs.Create() }
         }
         subcmd("edit") {
             addCmd { Commands.Edits.Create() }
             addCmd { Commands.Edits.Validate() }
             addCmd { Commands.Edits.Commit() }
+            addCmd { Commands.Edits.Get() }
+            addCmd { Commands.Edits.Delete() }
         }
         subcmd("expansion-files") {
             addCmd { Commands.ExpansionFiles.Get() }
@@ -62,6 +72,8 @@ fun main(args: Array<String>) {
             addCmd { Commands.Tracks.List() }
             addCmd { Commands.Tracks.Patch() }
             addCmd { Commands.Tracks.Update() }
+            addCmd { Commands.Tracks.Create() }
+            addCmd { Commands.Tracks.ListReleases() }
         }
         subcmd("reviews") {
             addCmd { Commands.Reviews.List() }
@@ -74,6 +86,9 @@ fun main(args: Array<String>) {
         }
         subcmd("orders") {
             addCmd { Commands.Orders.Refund() }
+            addCmd { Commands.Orders.Get() }
+            addCmd { Commands.Orders.BatchGet() }
+            addCmd { Commands.Orders.ReviewRefund() }
         }
         subcmd("in-app-products") {
             addCmd { Commands.Inappproducts.Delete() }
@@ -82,11 +97,14 @@ fun main(args: Array<String>) {
             addCmd { Commands.Inappproducts.List() }
             addCmd { Commands.Inappproducts.Patch() }
             addCmd { Commands.Inappproducts.Update() }
+            addCmd { Commands.Inappproducts.BatchGet() }
+            addCmd { Commands.Inappproducts.BatchUpdate() }
+            addCmd { Commands.Inappproducts.BatchDelete() }
         }
         addCmd {
             object : CliktCommand(name = "version", help = "Library version code") {
                 override fun run() {
-                    println("0.5.0")
+                    println("1.0.0")
                 }
             }
         }

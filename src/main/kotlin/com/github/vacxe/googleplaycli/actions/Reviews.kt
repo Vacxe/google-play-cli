@@ -9,40 +9,28 @@ import com.google.api.services.androidpublisher.model.ReviewsReplyRequest
 import com.google.api.services.androidpublisher.model.ReviewsReplyResponse
 
 interface Reviews : BaseAction {
-    fun reviewsList(model: ReviewsListModel): ReviewsListResponse {
-        return androidPublisher.reviews()
+    fun reviewsList(model: ReviewsListModel): ReviewsListResponse =
+        androidPublisher.reviews()
             .list(model.packageName)
             .apply {
                 maxResults = model.maxResults
                 startIndex = model.startIndex
-                token = model.token
-                translationLanguage = model.translationLanguage
+                model.token?.let { token = it }
+                model.translationLanguage?.let { translationLanguage = it }
             }
-            .apply {
-                model.parameters.forEach { (key, value) -> set(key, value) }
-            }
+            .withParameters(model)
             .execute()
-    }
 
-    fun reviewsGet(model: ReviewsGetModel): Review {
-        return androidPublisher.reviews()
+    fun reviewsGet(model: ReviewsGetModel): Review =
+        androidPublisher.reviews()
             .get(model.packageName, model.reviewId)
-            .apply {
-                translationLanguage = model.translationLanguage
-            }
-            .apply {
-                model.parameters.forEach { (key, value) -> set(key, value) }
-            }
+            .apply { model.translationLanguage?.let { translationLanguage = it } }
+            .withParameters(model)
             .execute()
-    }
 
-    fun reviewsReply(model: ReviewsReplyModel): ReviewsReplyResponse {
-        val reviewsReplyRequest = ReviewsReplyRequest().setReplyText(model.replyText)
-        return androidPublisher.reviews()
-            .reply(model.packageName, model.reviewId, reviewsReplyRequest)
-            .apply {
-                model.parameters.forEach { (key, value) -> set(key, value) }
-            }
+    fun reviewsReply(model: ReviewsReplyModel): ReviewsReplyResponse =
+        androidPublisher.reviews()
+            .reply(model.packageName, model.reviewId, ReviewsReplyRequest().setReplyText(model.replyText))
+            .withParameters(model)
             .execute()
-    }
 }

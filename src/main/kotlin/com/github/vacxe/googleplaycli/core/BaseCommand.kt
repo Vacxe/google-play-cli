@@ -64,7 +64,7 @@ abstract class BaseCommand(name: String, actionDescription: String = "") :
         }
 
     final override fun run() {
-        val manager = PlayStoreApi(serviceAccountInputStream, packageName)
+        val manager = PlayStoreApi(serviceAccountInputStream, packageName, changesNotSentForReviewOnAutoCommit)
         try {
             run(manager)?.let {
                 println(it)
@@ -81,6 +81,9 @@ abstract class BaseCommand(name: String, actionDescription: String = "") :
             exitProcess(ExitCode.DEFAULT)
         }
     }
+
+    /** Passed to the commit of a temporary edit (see BaseAction.withEdit). */
+    protected open val changesNotSentForReviewOnAutoCommit: Boolean = false
 
     abstract fun run(api: PlayStoreApi): Any?
 
