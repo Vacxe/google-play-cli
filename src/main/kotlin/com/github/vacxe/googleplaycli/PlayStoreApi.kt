@@ -15,9 +15,15 @@ import java.net.PasswordAuthentication
 import java.time.Duration
 
 
-class PlayStoreApi(serviceAccountInputStream: InputStream, appName: String) :
+class PlayStoreApi(
+    serviceAccountInputStream: InputStream,
+    appName: String,
+    override val changesNotSentForReviewOnAutoCommit: Boolean = false
+) :
     Apks,
     Bundles,
+    CountryAvailability,
+    DataSafety,
     DeobfuscationFiles,
     Details,
     DeviceTierConfigs,
