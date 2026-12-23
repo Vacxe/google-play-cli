@@ -104,7 +104,7 @@ fun main(args: Array<String>) {
         addCmd {
             object : CliktCommand(name = "version", help = "Library version code") {
                 override fun run() {
-                    println("0.5.0")
+                    println("1.0.0")
                 }
             }
         }
