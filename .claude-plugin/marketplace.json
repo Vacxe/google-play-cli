@@ -1,0 +1,18 @@
+{
+  "name": "google-play-cli",
+  "owner": {
+    "name": "Konstantin Aksenov",
+    "url": "https://github.com/Vacxe"
+  },
+  "metadata": {
+    "description": "Agent skills for google-play-cli, the Google Play Developer API command-line tool."
+  },
+  "plugins": [
+    {
+      "name": "google-play-cli",
+      "source": "./agent-skills",
+      "description": "Publish and manage Android apps on Google Play with google-play-cli: uploads, track releases, staged rollouts, listings, testers, reviews and more.",
+      "category": "deployment"
+    }
+  ]
+}

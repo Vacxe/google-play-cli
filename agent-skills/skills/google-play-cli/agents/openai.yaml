@@ -1,0 +1,6 @@
+interface:
+  display_name: "Google Play CLI"
+  short_description: "Release and manage Android apps on Google Play"
+  default_prompt: "Show me what is live on each Google Play track for this app."
+policy:
+  allow_implicit_invocation: true

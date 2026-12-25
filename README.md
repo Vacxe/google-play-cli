@@ -140,6 +140,25 @@ Or run your own script, with credentials already set up and `jq` available:
 
 All inputs and templates: [GitHub Action docs](https://vacxe.github.io/google-play-cli/github-action).
 
+## 🧠 AI agent skill
+
+Let Claude Code, Codex or Antigravity drive releases for you. One command installs the
+[google-play-cli skill](https://vacxe.github.io/google-play-cli/ai-agents) for every agent on your machine:
+
+```shell
+curl -fsSL https://vacxe.github.io/google-play-cli/install-skills.sh | sh
+```
+
+Then ask: *"Promote the latest internal build to production at 5%."* The agent checks the current state first and
+asks before any user-facing change.
+
+In Claude Code you can also install it as a plugin:
+
+```text
+/plugin marketplace add Vacxe/google-play-cli
+/plugin install google-play-cli@google-play-cli
+```
+
 ## 🧭 What you can do
 
 | Area | Commands |
