@@ -6,6 +6,7 @@ on:
       - master
     paths:
       - "website/**"
+      - "agent-skills/**"
       - "src/main/**"
       - "buildSrc/**"
       - "build.gradle.kts"
@@ -13,6 +14,7 @@ on:
   pull_request:
     paths:
       - "website/**"
+      - "agent-skills/**"
       - "src/main/**"
       - ".github/workflows/docs.yaml"
   workflow_dispatch:
@@ -52,8 +54,8 @@ jobs:
       - name: Check committed command reference is up to date
         if: github.event_name == 'pull_request'
         run: |
-          git diff --exit-code -- website/docs/commands || {
-            echo "::error::website/docs/commands is out of date. Run: ./gradlew installDist && node website/scripts/generate-cli-reference.mjs build/install/google-play-cli/bin/google-play-cli"
+          git diff --exit-code -- website/docs/commands agent-skills/skills/google-play-cli/references/commands.md || {
+            echo "::error::The generated command reference is out of date. Run: ./gradlew installDist && node website/scripts/generate-cli-reference.mjs build/install/google-play-cli/bin/google-play-cli"
             exit 1
           }
       - name: Build website

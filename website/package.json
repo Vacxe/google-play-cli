@@ -11,7 +11,9 @@
     "clear": "docusaurus clear",
     "serve": "docusaurus serve",
     "write-translations": "docusaurus write-translations",
-    "write-heading-ids": "docusaurus write-heading-ids"
+    "write-heading-ids": "docusaurus write-heading-ids",
+    "prestart": "node -e \"require('fs').copyFileSync('../agent-skills/install.sh', 'static/install-skills.sh')\"",
+    "prebuild": "node -e \"require('fs').copyFileSync('../agent-skills/install.sh', 'static/install-skills.sh')\""
   },
   "dependencies": {
     "@docusaurus/core": "3.10.2",

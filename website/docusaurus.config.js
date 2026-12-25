@@ -81,6 +81,7 @@ const config = {
               {label: 'Introduction', to: '/'},
               {label: 'Edits and publishing', to: '/edits'},
               {label: 'GitHub Action', to: '/github-action'},
+              {label: 'AI agent skill', to: '/ai-agents'},
             ],
           },
           {
